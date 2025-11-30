@@ -1,0 +1,984 @@
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinguaPlay — Интерактивные игры для изучения английского</title>
+    <style>
+        /* ===== BASE STYLES ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary-green: #22c55e;
+            --primary-green-dark: #16a34a;
+            --primary-blue: #3b82f6;
+            --primary-blue-dark: #2563eb;
+            --light-bg: #f8fafc;
+            --dark-text: #1e293b;
+            --medium-text: #475569;
+            --light-text: #64748b;
+            --white: #ffffff;
+            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --card-hover-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --yellow: #f59e0b;
+            --light-yellow: #fbbf24;
+        }
+
+        body {
+            background-color: var(--light-bg);
+            color: var(--dark-text);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* ===== HEADER STYLES ===== */
+        header {
+            background: linear-gradient(135deg, var(--primary-green), var(--primary-blue));
+            color: var(--white);
+            padding: 60px 0 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+        }
+
+        header::after {
+            content: '';
+            position: absolute;
+            bottom: -80px;
+            left: -80px;
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 50%;
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 2;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 15px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .subtitle {
+            font-size: 1.4rem;
+            font-weight: 300;
+            margin-bottom: 25px;
+            opacity: 0.9;
+        }
+
+        /* ===== REVIEWS SECTION ===== */
+        .reviews-section {
+            background: var(--white);
+            padding: 60px 0;
+            margin: 40px 0;
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.2rem;
+            margin-bottom: 40px;
+            color: var(--dark-text);
+        }
+
+        .reviews-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .review-card {
+            background: var(--light-bg);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .review-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .review-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-green), var(--primary-blue));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-right: 15px;
+        }
+
+        .review-info h4 {
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+
+        .review-info p {
+            color: var(--light-text);
+            font-size: 0.9rem;
+        }
+
+        .rating {
+            color: var(--yellow);
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+
+        .review-text {
+            color: var(--medium-text);
+            line-height: 1.6;
+        }
+
+        /* ===== PRODUCT GRID ===== */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+            margin: 40px 0 60px;
+        }
+
+        .product-card {
+            background: var(--white);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--card-hover-shadow);
+        }
+
+        .product-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--primary-green);
+            color: var(--white);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            z-index: 2;
+        }
+
+        .product-image-container {
+            height: 180px;
+            width: 100%;
+            overflow: hidden;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .product-card:hover .product-image {
+            transform: scale(1.05);
+        }
+
+        .product-info {
+            padding: 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--dark-text);
+        }
+
+        .product-description {
+            color: var(--medium-text);
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+            flex-grow: 1;
+        }
+
+        .product-prices {
+            margin-bottom: 15px;
+        }
+
+        .product-price-old {
+            font-size: 1.1rem;
+            color: #94a3b8;
+            text-decoration: line-through;
+            margin-right: 10px;
+        }
+
+        .product-price-new {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--primary-blue);
+        }
+
+        .btn-buy {
+            background: linear-gradient(90deg, var(--primary-green), var(--primary-blue));
+            color: var(--white);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: opacity 0.2s, transform 0.2s;
+            font-size: 1rem;
+            margin-top: auto;
+        }
+
+        .btn-buy:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        /* ===== MODAL STYLES ===== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: var(--white);
+            border-radius: 20px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #f1f5f9;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--medium-text);
+            transition: background 0.2s;
+        }
+
+        .modal-close:hover {
+            background: #e2e8f0;
+        }
+
+        .modal-carousel {
+            position: relative;
+            width: 100%;
+            height: 320px;
+            overflow: hidden;
+            background: linear-gradient(135deg, var(--primary-green), var(--primary-blue));
+        }
+
+        .carousel-images {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.5s ease;
+        }
+
+        .carousel-image {
+            min-width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .carousel-nav {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+        }
+
+        .carousel-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .carousel-dot.active {
+            background: white;
+        }
+
+        .carousel-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+            transition: background 0.3s;
+            backdrop-filter: blur(5px);
+        }
+
+        .carousel-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .carousel-prev {
+            left: 15px;
+        }
+
+        .carousel-next {
+            right: 15px;
+        }
+
+        .modal-details {
+            padding: 25px;
+        }
+
+        .modal-title {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: var(--dark-text);
+        }
+
+        .modal-prices {
+            display: flex;
+            align-items: center;
+            margin: 15px 0 20px;
+        }
+
+        .modal-price-old {
+            font-size: 1.2rem;
+            color: #94a3b8;
+            text-decoration: line-through;
+            margin-right: 15px;
+        }
+
+        .modal-price-new {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--primary-blue);
+        }
+
+        .modal-description {
+            color: var(--medium-text);
+            margin-bottom: 20px;
+            line-height: 1.7;
+            font-size: 1.1rem;
+        }
+
+        .modal-btn-buy {
+            background: linear-gradient(90deg, var(--primary-green), var(--primary-blue));
+            color: var(--white);
+            border: none;
+            padding: 14px 28px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: opacity 0.2s;
+        }
+
+        .modal-btn-buy:hover {
+            opacity: 0.9;
+        }
+
+        /* ===== FOOTER STYLES ===== */
+        footer {
+            background: var(--white);
+            border-top: 1px solid #e2e8f0;
+            padding: 30px 0;
+            margin-top: 60px;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            text-align: center;
+        }
+
+        .footer-link {
+            color: var(--primary-blue);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+
+        .footer-link:hover {
+            color: var(--primary-blue-dark);
+            text-decoration: underline;
+        }
+
+        /* ===== RESPONSIVE DESIGN ===== */
+        @media (max-width: 768px) {
+            .modal-carousel {
+                height: 250px;
+            }
+            
+            .modal-title {
+                font-size: 1.5rem;
+            }
+            
+            .modal-prices {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .modal-price-old {
+                margin-right: 0;
+                margin-bottom: 10px;
+            }
+            
+            .logo {
+                font-size: 2.8rem;
+            }
+            
+            .subtitle {
+                font-size: 1.2rem;
+            }
+            
+            .section-title {
+                font-size: 1.8rem;
+            }
+            
+            .product-image-container {
+                height: 160px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .modal-carousel {
+                height: 200px;
+            }
+            
+            .reviews-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .logo {
+                font-size: 2.2rem;
+            }
+            
+            .footer-content {
+                gap: 15px;
+                flex-direction: column;
+            }
+            
+            .product-image-container {
+                height: 140px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <h1 class="logo">LinguaPlay</h1>
+                <p class="subtitle">Интерактивные игры для изучения английского языка</p>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="reviews-section">
+            <h2 class="section-title">Отзывы наших учеников</h2>
+            <div class="reviews-grid">
+                <div class="review-card">
+                    <div class="review-header">
+                        <div class="review-avatar">А</div>
+                        <div class="review-info">
+                            <h4>Анна Петрова</h4>
+                            <p>Преподаватель английского</p>
+                        </div>
+                    </div>
+                    <div class="rating">★★★★★</div>
+                    <p class="review-text">Игры действительно помогают моим ученикам запоминать глаголы и предлоги. Особенно нравится система наград и прогресса!</p>
+                </div>
+                
+                <div class="review-card">
+                    <div class="review-header">
+                        <div class="review-avatar">М</div>
+                        <div class="review-info">
+                            <h4>Максим Соколов</h4>
+                            <p>Студент, 19 лет</p>
+                        </div>
+                    </div>
+                    <div class="rating">★★★★★</div>
+                    <p class="review-text">Наконец-то нашел способ выучить неправильные глаголы без зубрежки! Игра настолько увлекательная, что забываешь, что учишься.</p>
+                </div>
+                
+                <div class="review-card">
+                    <div class="review-header">
+                        <div class="review-avatar">Е</div>
+                        <div class="review-info">
+                            <h4>Елена Иванова</h4>
+                            <p>Мама школьника</p>
+                        </div>
+                    </div>
+                    <div class="rating">★★★★★</div>
+                    <p class="review-text">Сын раньше ненавидел английский, а теперь сам просит поиграть в игры LinguaPlay. Видим реальный прогресс за 2 месяца!</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="products-grid">
+            <!-- PRODUCT CARD 1 -->
+            <div class="product-card" data-product="1">
+                <div class="product-badge">НОВИНКА</div>
+                <div class="product-image-container">
+                    <img src="https://i.imgur.com/dt5qzj3.png" alt="Игра Одежда" class="product-image">
+                </div>
+                <div class="product-info">
+                    <h3 class="product-title">Словарь «Одежда»</h3>
+                    <p class="product-description">Интерактивная игра для изучения 150+ слов одежды с произношением и визуальными подсказками.</p>
+                    <div class="product-prices">
+                        <span class="product-price-old">790 ₽</span>
+                        <span class="product-price-new">590 ₽</span>
+                    </div>
+                    <button class="btn-buy">Купить</button>
+                </div>
+            </div>
+
+            <!-- PRODUCT CARD 2 -->
+            <div class="product-card" data-product="2">
+                <div class="product-image-container">
+                    <img src="https://i.imgur.com/BhTRxPu.png" alt="Игра Предлоги" class="product-image">
+                </div>
+                <div class="product-info">
+                    <h3 class="product-title">Предлоги места</h3>
+                    <p class="product-description">Освойте 50+ предлогов места через интерактивные сценарии и реальные примеры использования.</p>
+                    <div class="product-prices">
+                        <span class="product-price-old">990 ₽</span>
+                        <span class="product-price-new">750 ₽</span>
+                    </div>
+                    <button class="btn-buy">Купить</button>
+                </div>
+            </div>
+
+            <!-- PRODUCT CARD 3 -->
+            <div class="product-card" data-product="3">
+                <div class="product-badge">ХИТ</div>
+                <div class="product-image-container">
+                    <img src="https://i.imgur.com/6cbKc6f.png" alt="Игра Глаголы" class="product-image">
+                </div>
+                <div class="product-info">
+                    <h3 class="product-title">Неправильные глаголы</h3>
+                    <p class="product-description">Полный курс из 200+ неправильных глаголов с тренировками и системой запоминания.</p>
+                    <div class="product-prices">
+                        <span class="product-price-old">1190 ₽</span>
+                        <span class="product-price-new">890 ₽</span>
+                    </div>
+                    <button class="btn-buy">Купить</button>
+                </div>
+            </div>
+
+            <!-- PRODUCT CARD 4 -->
+            <div class="product-card" data-product="4">
+                <div class="product-image-container">
+                    <img src="https://i.imgur.com/qcmjoij.png" alt="Игра Времена" class="product-image">
+                </div>
+                <div class="product-info">
+                    <h3 class="product-title">Английские времена</h3>
+                    <p class="product-description">Освойте все 12 времён английского языка с помощью интерактивной временной шкалы.</p>
+                    <div class="product-prices">
+                        <span class="product-price-old">1390 ₽</span>
+                        <span class="product-price-new">1050 ₽</span>
+                    </div>
+                    <button class="btn-buy">Купить</button>
+                </div>
+            </div>
+
+            <!-- PRODUCT CARD 5 -->
+            <div class="product-card" data-product="5">
+                <div class="product-badge">ТОП ПРОДАЖ</div>
+                <div class="product-image-container">
+                    <img src="https://i.imgur.com/oFc6Fah.png" alt="Игра Словарь" class="product-image">
+                </div>
+                <div class="product-info">
+                    <h3 class="product-title">Словарь A1-B2</h3>
+                    <p class="product-description">Полный набор из 3000+ слов по уровням CEFR с карточками и упражнениями.</p>
+                    <div class="product-prices">
+                        <span class="product-price-old">1590 ₽</span>
+                        <span class="product-price-new">1290 ₽</span>
+                    </div>
+                    <button class="btn-buy">Купить</button>
+                </div>
+            </div>
+
+            <!-- PRODUCT CARD 6 -->
+            <div class="product-card" data-product="6">
+                <div class="product-badge">ВЫГОДНО</div>
+                <div class="product-image-container">
+                    <img src="https://placehold.co/600x400/3b82f6/white?text=Пакет" alt="Грамматический пакет" class="product-image">
+                </div>
+                <div class="product-info">
+                    <h3 class="product-title">Грамматический пакет</h3>
+                    <p class="product-description">Все грамматические игры в одном комплекте: предлоги, глаголы, времена и многое другое.</p>
+                    <div class="product-prices">
+                        <span class="product-price-old">2990 ₽</span>
+                        <span class="product-price-new">1990 ₽</span>
+                    </div>
+                    <button class="btn-buy">Купить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL WINDOW -->
+    <div class="modal-overlay" id="modal">
+        <div class="modal-content">
+            <button class="modal-close" id="close-modal">&times;</button>
+            
+            <div class="modal-carousel">
+                <div class="carousel-images" id="carousel-images">
+                    <!-- Images will be inserted here dynamically -->
+                </div>
+                <button class="carousel-btn carousel-prev" id="prev-btn">&#8249;</button>
+                <button class="carousel-btn carousel-next" id="next-btn">&#8250;</button>
+                <div class="carousel-nav" id="carousel-dots">
+                    <!-- Dots will be inserted here dynamically -->
+                </div>
+            </div>
+            
+            <div class="modal-details">
+                <h2 class="modal-title" id="modal-title">Название продукта</h2>
+                <div class="modal-prices">
+                    <span class="modal-price-old" id="modal-price-old">0 ₽</span>
+                    <span class="modal-price-new" id="modal-price-new">0 ₽</span>
+                </div>
+                <p class="modal-description" id="modal-description">Описание продукта появится здесь...</p>
+                <button class="modal-btn-buy" id="modal-buy-btn">Купить</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <a href="#offer" class="footer-link" id="offer-link">Публичная оферта</a>
+                <a href="#privacy" class="footer-link" id="privacy-link">Согласие на обработку ПД</a>
+                <span style="color: var(--light-text); padding: 0 10px;">|</span>
+                <span style="color: var(--light-text); font-size: 0.9rem;">© 2025 LinguaPlay. Все права защищены.</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // ===== PRODUCT DATA =====
+        // Using the provided image URLs for specific products
+        const products = [
+            {
+                id: 1,
+                title: "Словарь «Одежда»",
+                description: "Интерактивная игра для изучения 150+ слов одежды с произношением и визуальными подсказками. Идеально подходит для начинающих (уровень A1-A2). Включает упражнения на сопоставление, аудирование и произношение от носителей языка.",
+                priceOld: "790 ₽",
+                priceNew: "590 ₽",
+                images: [
+                    "https://i.imgur.com/dt5qzj3.png",
+                    "https://i.imgur.com/dt5qzj3.png",
+                    "https://i.imgur.com/dt5qzj3.png"
+                ]
+            },
+            {
+                id: 2,
+                title: "Предлоги места",
+                description: "Освойте 50+ предлогов места через интерактивные сценарии и реальные примеры использования. Игра включает визуальные объяснения, интерактивные упражнения и запоминающие игры. Подходит для уровней A2-B1 и отлично помогает понять разницу между 'in', 'on', 'at', 'under', 'above' и другими пространственными предлогами.",
+                priceOld: "990 ₽",
+                priceNew: "750 ₽",
+                images: [
+                    "https://i.imgur.com/BhTRxPu.png",
+                    "https://i.imgur.com/BhTRxPu.png",
+                    "https://i.imgur.com/BhTRxPu.png"
+                ]
+            },
+            {
+                id: 3,
+                title: "Неправильные глаголы",
+                description: "Полный курс из 200+ неправильных глаголов с тренировками и системой запоминания. Включает несколько режимов игры: карточки, сопоставление, заполнение пропусков и контекстные предложения. Идеально для уровней B1-B2 и подготовки к международным экзаменам (Cambridge, IELTS).",
+                priceOld: "1190 ₽",
+                priceNew: "890 ₽",
+                images: [
+                    "https://i.imgur.com/6cbKc6f.png",
+                    "https://i.imgur.com/6cbKc6f.png",
+                    "https://i.imgur.com/6cbKc6f.png"
+                ]
+            },
+            {
+                id: 4,
+                title: "Английские времена",
+                description: "Освойте все 12 времён английского языка с помощью интерактивной временной шкалы. Каждое время включает визуальные объяснения, примеры из реальной жизни, упражнения и тесты. Подходит для уровней A2-B2 и помогает разобраться даже в самых сложных временных конструкциях.",
+                priceOld: "1390 ₽",
+                priceNew: "1050 ₽",
+                images: [
+                    "https://i.imgur.com/qcmjoij.png",
+                    "https://i.imgur.com/qcmjoij.png",
+                    "https://i.imgur.com/qcmjoij.png"
+                ]
+            },
+            {
+                id: 5,
+                title: "Словарь A1-B2",
+                description: "Полный набор из 3000+ слов по уровням CEFR (A1, A2, B1, B2) и тематическим категориям (еда, путешествия, бизнес, эмоции и т.д.). Включает систему интервального повторения, упражнения на произношение, синонимы/антонимы и контекстные примеры. Идеальный инструмент для серьезных учеников.",
+                priceOld: "1590 ₽",
+                priceNew: "1290 ₽",
+                images: [
+                    "https://i.imgur.com/oFc6Fah.png",
+                    "https://i.imgur.com/oFc6Fah.png",
+                    "https://i.imgur.com/oFc6Fah.png"
+                ]
+            },
+            {
+                id: 6,
+                title: "Грамматический пакет",
+                description: "Все грамматические игры в одном комплекте: предлоги, глаголы, времена и многое другое! Получите все наши премиум игры по грамматике по особой скидочной цене. Идеально подходит для преподавателей, репетиторов и серьезных учеников, которые хотят комплексного подхода к изучению грамматики английского языка.",
+                priceOld: "2990 ₽",
+                priceNew: "1990 ₽",
+                images: [
+                    "https://placehold.co/800x500/3b82f6/white?text=Пакет+Экран+1",
+                    "https://placehold.co/800x500/2563eb/white?text=Пакет+Экран+2",
+                    "https://placehold.co/800x500/60a5fa/white?text=Пакет+Экран+3"
+                ]
+            }
+        ];
+
+        // ===== DOM ELEMENTS =====
+        const modal = document.getElementById('modal');
+        const closeModalBtn = document.getElementById('close-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalDescription = document.getElementById('modal-description');
+        const modalPriceOld = document.getElementById('modal-price-old');
+        const modalPriceNew = document.getElementById('modal-price-new');
+        const modalBuyBtn = document.getElementById('modal-buy-btn');
+        const carouselImages = document.getElementById('carousel-images');
+        const carouselDots = document.getElementById('carousel-dots');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const offerLink = document.getElementById('offer-link');
+        const privacyLink = document.getElementById('privacy-link');
+
+        // ===== CAROUSEL STATE =====
+        let currentProduct = null;
+        let currentIndex = 0;
+
+        // ===== EVENT LISTENERS FOR PRODUCT CARDS =====
+        document.querySelectorAll('.product-card').forEach(card => {
+            card.addEventListener('click', () => {
+                const productId = parseInt(card.getAttribute('data-product'));
+                openModal(productId);
+            });
+        });
+
+        // ===== MODAL FUNCTIONS =====
+        function openModal(productId) {
+            // Find the product by ID
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            
+            currentProduct = product;
+            currentIndex = 0;
+            
+            // Update modal content
+            modalTitle.textContent = product.title;
+            modalDescription.textContent = product.description;
+            modalPriceOld.textContent = product.priceOld;
+            modalPriceNew.textContent = product.priceNew;
+            
+            // Setup carousel
+            setupCarousel(product.images);
+            
+            // Show modal
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden'; // Prevent background scrolling
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+            document.body.style.overflow = ''; // Restore scrolling
+            currentProduct = null;
+            currentIndex = 0;
+        }
+
+        // ===== CAROUSEL FUNCTIONS =====
+        function setupCarousel(images) {
+            // Clear existing content
+            carouselImages.innerHTML = '';
+            carouselDots.innerHTML = '';
+            
+            // Add images to carousel
+            images.forEach(img => {
+                const imgElement = document.createElement('img');
+                imgElement.src = img;
+                imgElement.alt = currentProduct.title;
+                imgElement.className = 'carousel-image';
+                carouselImages.appendChild(imgElement);
+            });
+            
+            // Add dots
+            images.forEach((_, index) => {
+                const dot = document.createElement('div');
+                dot.className = 'carousel-dot';
+                if (index === 0) dot.classList.add('active');
+                dot.addEventListener('click', () => goToSlide(index));
+                carouselDots.appendChild(dot);
+            });
+            
+            // Update carousel position
+            updateCarousel();
+        }
+
+        function updateCarousel() {
+            // Move carousel to current index
+            carouselImages.style.transform = `translateX(-${currentIndex * 100}%)`;
+            
+            // Update active dot
+            document.querySelectorAll('.carousel-dot').forEach((dot, index) => {
+                if (index === currentIndex) {
+                    dot.classList.add('active');
+                } else {
+                    dot.classList.remove('active');
+                }
+            });
+        }
+
+        function goToSlide(index) {
+            currentIndex = index;
+            updateCarousel();
+        }
+
+        function nextSlide() {
+            const images = currentProduct.images;
+            currentIndex = (currentIndex + 1) % images.length;
+            updateCarousel();
+        }
+
+        function prevSlide() {
+            const images = currentProduct.images;
+            currentIndex = (currentIndex - 1 + images.length) % images.length;
+            updateCarousel();
+        }
+
+        // ===== EVENT LISTENERS =====
+        closeModalBtn.addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+        prevBtn.addEventListener('click', prevSlide);
+        nextBtn.addEventListener('click', nextSlide);
+        modalBuyBtn.addEventListener('click', () => {
+            // TODO: Replace this with your actual purchase link or functionality
+            // For example, you can redirect to Gumroad, Sellfy, or your own payment system
+            alert('Переходим к оплате...\n\nЗамените это уведомление на реальную ссылку для покупки!');
+            // window.location.href = 'your-purchase-link-here';
+        });
+
+        // Documentation links - replace with your actual URLs
+        offerLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            // TODO: Replace with your actual public offer agreement URL
+            alert('Публичная оферта\n\nЗамените это уведомление на реальную ссылку на документ!');
+            // window.open('your-offer-agreement-url', '_blank');
+        });
+
+        privacyLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            // TODO: Replace with your actual privacy policy URL
+            alert('Согласие на обработку персональных данных\n\nЗамените это уведомление на реальную ссылку на документ!');
+            // window.open('your-privacy-policy-url', '_blank');
+        });
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modal.classList.contains('active')) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
+```
